@@ -2,6 +2,12 @@
   <img src="https://raw.githubusercontent.com/Gryt-chat/client/main/public/logo.svg" width="80" alt="Gryt logo" />
   <h1>@gryt/bot</h1>
   <p>Write bots for <a href="https://github.com/Gryt-chat/gryt">Gryt</a> in TypeScript.<br />Identity, the join handshake, a typed event stream and a command router.</p>
+  <p>
+    <a href="https://github.com/Gryt-chat/bot/releases/latest"><img src="https://img.shields.io/github/v/release/Gryt-chat/bot?style=flat-square&label=release&color=968FF8&cacheSeconds=3600" alt="GitHub Release" /></a>
+    <a href="https://www.npmjs.com/package/@gryt/bot"><img src="https://img.shields.io/npm/v/@gryt/bot?style=flat-square&label=npm&color=968FF8&cacheSeconds=3600" alt="npm" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-968FF8?style=flat-square" alt="License: AGPL-3.0" /></a>
+    <a href="https://docs.gryt.chat"><img src="https://img.shields.io/badge/docs-docs.gryt.chat-968FF8?style=flat-square" alt="Docs" /></a>
+  </p>
 </div>
 
 <br />
