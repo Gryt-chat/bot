@@ -11,6 +11,8 @@ services:
       # Only when an admin made the registration in advance. Leave it unset and
       # the bot knocks instead, which is the normal way in.
       GRYT_BOT_TOKEN: ${GRYT_BOT_TOKEN:-}
+      # Only if a proxy in between makes the server name a different host than GRYT_HOST.
+      GRYT_EXPECTED_HOST: ${GRYT_EXPECTED_HOST:-}
     volumes:
       # The one thing you must not lose. This file is the bot: keep it and the bot keeps its
       # permissions across restarts; lose it and the server sees a stranger knocking.

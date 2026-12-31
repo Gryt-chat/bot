@@ -13,6 +13,8 @@ const bot = new GrytBot({
   description: "Answers !ping. Not much else.",
   // Set when an admin made a registration in advance; unset for knocking.
   botToken: process.env.GRYT_BOT_TOKEN,
+  // Only if a proxy in between makes the server name a different host than GRYT_HOST.
+  expectedHost: process.env.GRYT_EXPECTED_HOST,
 });
 
 bot.command("ping", async (ctx) => ctx.reply("pong"), {

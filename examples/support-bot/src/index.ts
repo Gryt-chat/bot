@@ -23,6 +23,9 @@ const bot = new GrytBot({
   // which is the normal way in.
   botToken: process.env.GRYT_BOT_TOKEN,
 
+  // Only if a proxy in between makes the server name a different host than GRYT_HOST.
+  expectedHost: process.env.GRYT_EXPECTED_HOST,
+
   // In a container, point this at a volume. See the Dockerfile.
   identityPath: process.env.GRYT_IDENTITY_PATH ?? "./gryt-bot-identity.json",
 });

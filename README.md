@@ -98,6 +98,17 @@ restarts. Lose it and the server sees a stranger knocking, holding nothing.
 In a container that means a volume. The example's compose file has one, and says
 why in the place where leaving it out would be easy.
 
+## It signs in only where you pointed it
+
+When it connects, the bot asks the server to prove its identity key. Its sign-in
+then names that key and the host it dialled, so it's no good anywhere else. A
+server that asks it to sign for another host or key gets an `error`, and the bot
+stops.
+
+The server names the host the request came in on, which is normally whatever you
+put in `host`. If a proxy in between rewrites that, set `expectedHost` to the
+host the server names. The examples read it from `GRYT_EXPECTED_HOST`.
+
 ## Let an AI read your server
 
 The package also ships `gryt-mcp`, an MCP server. Add it to Claude Code or
