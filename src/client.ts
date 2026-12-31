@@ -306,14 +306,14 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
     this.emitAuthed("chat:delete", { conversationId, messageId });
   }
 
-  /** A page of a channel, oldest first. `before` is a message's ISO timestamp. */
+  /** A page of a channel, oldest first. `before` is a message's ISO timestamp, and `beforeMessageId` its id. */
   async history(
     conversationId: string,
-    opts: { limit?: number; before?: string } = {},
+    opts: { limit?: number; before?: string; beforeMessageId?: string } = {},
   ): Promise<{ messages: Message[]; threads: ThreadSummary[]; hasMore: boolean }> {
     this.require("read_messages");
     return this.request(
-      () => this.connection?.emit("chat:fetch", { conversationId, limit: opts.limit ?? 50, before: opts.before }),
+      () => this.connection?.emit("chat:fetch", { conversationId, limit: opts.limit ?? 50, before: opts.before, beforeMessageId: opts.beforeMessageId }),
       "chat:history",
       (raw: { conversation_id?: string; before?: string; items?: unknown[]; threads?: unknown[]; hasMore?: boolean }) => {
         if (raw?.conversation_id !== conversationId || raw.before !== opts.before) return undefined;
@@ -331,11 +331,11 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
   async thread(
     conversationId: string,
     threadId: string,
-    opts: { limit?: number; before?: string } = {},
+    opts: { limit?: number; before?: string; beforeMessageId?: string } = {},
   ): Promise<{ thread: ThreadSummary | null; root: Message | null; replies: Message[]; hasMore: boolean }> {
     this.require("read_messages");
     return this.request(
-      () => this.connection?.emit("thread:fetch", { conversationId, threadId, limit: opts.limit ?? 50, before: opts.before }),
+      () => this.connection?.emit("thread:fetch", { conversationId, threadId, limit: opts.limit ?? 50, before: opts.before, beforeMessageId: opts.beforeMessageId }),
       "thread:history",
       (raw: { thread?: unknown; root?: unknown; items?: unknown[]; hasMore?: boolean; before?: string }) => {
         const thread = toThread(raw?.thread);
