@@ -83,3 +83,24 @@ describe("answering a join challenge", () => {
     assert.match(errors[0].message, /did not prove its identity/);
   });
 });
+
+describe("paging back", () => {
+  it("sends the oldest message's id next to its time, for a channel and a thread", async () => {
+    const bot = new GrytBot({ host: "chat.example.com", helpCommand: false });
+    const sent: [string, Record<string, unknown>][] = [];
+    const listeners = new Map<string, (raw: unknown) => void>();
+    const reply: Record<string, string> = { "chat:fetch": "chat:history", "thread:fetch": "thread:history" };
+    const socket = {
+      on: (event: string, cb: (raw: unknown) => void) => listeners.set(event, cb),
+      off: (event: string) => listeners.delete(event),
+      emit: (event: string, payload: Record<string, unknown>) => {
+        sent.push([event, payload]);
+        listeners.get(reply[event])?.({ conversation_id: "c", thread: { thread_id: "t", root_message_id: "r0" }, before: payload.before, items: [] });
+      },
+    };
+    Object.assign(bot, { connection: socket, require: () => {} });
+    await bot.history("c", { before: "2026-01-01T00:00:01.000Z", beforeMessageId: "m2" });
+    await bot.thread("c", "t", { before: "2026-01-01T00:00:01.000Z", beforeMessageId: "r2" });
+    assert.deepEqual(sent.map(([event, payload]) => [event, payload.beforeMessageId]), [["chat:fetch", "m2"], ["thread:fetch", "r2"]]);
+  });
+});
