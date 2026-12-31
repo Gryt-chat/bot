@@ -1,6 +1,6 @@
 {
   "name": "@gryt/bot",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Write Gryt bots in TypeScript.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
