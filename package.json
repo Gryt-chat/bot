@@ -2,7 +2,7 @@
   "name": "@gryt/bot",
   "version": "0.3.2",
   "description": "Write Gryt bots in TypeScript.",
-  "license": "AGPL-3.0-or-later",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
