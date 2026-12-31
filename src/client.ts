@@ -14,6 +14,7 @@ import {
 } from "./commands.ts";
 import { loadIdentity, type BotIdentity } from "./identity.ts";
 import { PERMISSIONS_BEFORE_CATALOGUE } from "./permissions.ts";
+import { bindChallengeToServer, createClientNonce, IDENTITY_TIMEOUT_MS, provedServerKey } from "./server-proof.ts";
 import type {
   Attachment,
   Channel,
@@ -126,6 +127,10 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
   private refreshToken: string | null = null;
   private refreshTimer: NodeJS.Timeout | null = null;
   private rejoinTimer: NodeJS.Timeout | null = null;
+  private identifyTimer: NodeJS.Timeout | null = null;
+  private identifyNonce: string | null = null;
+  private provedKey: string | undefined;
+  private connectionCount = 0;
 
   private info: ServerInfo | null = null;
   private permissionSet = new Set<Permission>();
@@ -519,10 +524,19 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
 
   private wire(socket: Socket): void {
     socket.on("connect", () => {
-      void this.join(socket);
+      this.identify(socket);
+    });
+
+    socket.on("server:identity", (res: { proof?: string } | undefined) => {
+      void this.settleIdentity(socket, res?.proof);
     });
 
     socket.on("disconnect", (reason: string) => {
+      this.connectionCount++;
+      this.identifyNonce = null;
+      this.provedKey = undefined;
+      if (this.identifyTimer) clearTimeout(this.identifyTimer);
+      this.identifyTimer = null;
       // The reconnect joins on its own; a pending knock would make it two.
       if (this.rejoinTimer) clearTimeout(this.rejoinTimer);
       this.rejoinTimer = null;
@@ -530,7 +544,7 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
       this.emit("disconnected", reason);
     });
 
-    socket.on("server:challenge", (challenge: { nonce: string; serverHost: string; identityTiers?: string[] }) => {
+    socket.on("server:challenge", (challenge: { nonce: string; serverHost: string; serverKey?: string; identityTiers?: string[] }) => {
       void this.answerChallenge(socket, challenge);
     });
 
@@ -603,6 +617,38 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
     return err;
   }
 
+  private identify(socket: Socket): void {
+    this.connectionCount++;
+    this.provedKey = undefined;
+    this.identifyNonce = createClientNonce();
+    socket.emit("server:identify", { clientNonce: this.identifyNonce });
+    if (this.identifyTimer) clearTimeout(this.identifyTimer);
+    this.identifyTimer = setTimeout(() => void this.settleIdentity(socket, undefined), IDENTITY_TIMEOUT_MS);
+  }
+
+  private async settleIdentity(socket: Socket, proof: string | undefined): Promise<void> {
+    const nonce = this.identifyNonce;
+    if (nonce === null) return;
+    this.identifyNonce = null;
+    if (this.identifyTimer) clearTimeout(this.identifyTimer);
+    this.identifyTimer = null;
+    const mine = this.connectionCount;
+    let key: string | undefined;
+    try {
+      key = await provedServerKey(proof, nonce);
+    } catch (err) {
+      return this.refuse(err);
+    }
+    if (mine !== this.connectionCount) return;
+    this.provedKey = key;
+    void this.join(socket);
+  }
+
+  private refuse(err: unknown): void {
+    this.emit("error", err instanceof Error ? err : new Error(String(err)));
+    void this.stop();
+  }
+
   private async join(socket: Socket): Promise<void> {
     if (this.stopped) return;
     socket.emit("server:join", {
@@ -617,10 +663,17 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
 
   private async answerChallenge(
     socket: Socket,
-    challenge: { nonce: string; serverHost: string; identityTiers?: string[] },
+    challenge: { nonce: string; serverHost: string; serverKey?: string; identityTiers?: string[] },
   ): Promise<void> {
     const identity = this.identity;
     if (!identity) return;
+
+    let serverKey: string | undefined;
+    try {
+      serverKey = bindChallengeToServer(challenge.serverKey, this.provedKey);
+    } catch (err) {
+      return this.refuse(err);
+    }
 
     // Nothing to check here any more. Bots are admitted by an operator answering them, not
     // by the server's setting for anonymous people — which is why they have their own tier.
@@ -628,7 +681,7 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
     try {
       const [certificate, assertion] = await Promise.all([
         identity.certificate(),
-        identity.assertion(challenge.serverHost, challenge.nonce),
+        identity.assertion(challenge.serverHost, challenge.nonce, serverKey),
       ]);
       socket.emit("server:verify", { certificate, assertion });
     } catch (err) {
