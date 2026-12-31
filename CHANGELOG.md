@@ -1,5 +1,16 @@
 # @gryt/bot
 
+## 0.4.0
+
+### Minor Changes
+
+- 9d4c4ed: A bot signs in only for the host it dialled. If a proxy in between makes the server name a different host, set `expectedHost` to that host. The proof and host checks now come from `@gryt/core`.
+
+### Patch Changes
+
+- f9efadf: `history()` and `thread()` take a `beforeMessageId` next to `before`. Pass the oldest message's id with its time, and a newer server lists every message sent at that same moment instead of skipping some at the page boundary.
+- 84220ac: A bot checks the server's identity proof when it connects, and signs that server's key into its sign-in, so the sign-in only works on that one server. Servers that don't prove their identity yet still let it in, about 5 seconds later than before.
+
 ## 0.3.2
 
 ### Patch Changes
