@@ -30,8 +30,8 @@ export interface BotIdentity {
   readonly subject: string;
   /** A certificate that vouches for itself, valid for an hour. */
   certificate(): Promise<string>;
-  /** Proof, bound to one server's challenge, that this bot holds the key. */
-  assertion(audience: string, nonce: string): Promise<string>;
+  /** Proof, bound to one server's challenge and to the key that server proved, that this bot holds the key. */
+  assertion(audience: string, nonce: string, serverKey?: string): Promise<string>;
 }
 
 interface StoredIdentity {
@@ -69,8 +69,8 @@ async function fromJwk(privateJwk: JWK): Promise<BotIdentity> {
         .setExpirationTime("1h")
         .sign(privateKey),
 
-    assertion: (audience: string, nonce: string) =>
-      new SignJWT({ nonce })
+    assertion: (audience: string, nonce: string, serverKey?: string) =>
+      new SignJWT(serverKey ? { nonce, server_key: serverKey } : { nonce })
         .setProtectedHeader({ alg: "ES256" })
         .setIssuer(subject)
         .setSubject(subject)
