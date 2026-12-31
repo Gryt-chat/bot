@@ -270,6 +270,39 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
+"@gryt/core@0.38.0":
+  version "0.38.0"
+  resolved "https://registry.yarnpkg.com/@gryt/core/-/core-0.38.0.tgz#94acc5e17c9d353eca7551919176b26720b482da"
+  integrity sha512-AjMpLcp6xZxqNL+8jPIckDA/2lYNwinblApDDZt6PTjOKQWEt5e0frvJWtazN0R0xylzSik+FraLeeO1fG6oaw==
+  dependencies:
+    "@gryt/crypto" "0.18.1"
+    "@noble/curves" "^2.3.0"
+    "@noble/hashes" "^2.3.0"
+
+"@gryt/crypto@0.18.1":
+  version "0.18.1"
+  resolved "https://registry.yarnpkg.com/@gryt/crypto/-/crypto-0.18.1.tgz#48168009347b3dbfbf592d6b2184e9338ae42a48"
+  integrity sha512-r+/Xu+zfQcTF6B2KVXXZBOoWmajY6ZSI61Leoc+STenRk2ukmEySdV5OfS+dm9FHwurpEsGmzfxfl7N+O6t9kQ==
+  dependencies:
+    "@noble/ciphers" "^2"
+    "@noble/curves" "^2.3.0"
+    "@noble/hashes" "^2.3.0"
+    "@scure/bip39" "^2.3.0"
+    fflate "0.8.3"
+    ts-mls "npm:@gryt/ts-mls@1.6.4-gryt.2"
+
+"@hpke/common@^1.10.0":
+  version "1.14.0"
+  resolved "https://registry.yarnpkg.com/@hpke/common/-/common-1.14.0.tgz#84922306364ef6ac975ee0910c575fb573f10a70"
+  integrity sha512-F+jfBayy9ot0eXsIuaSAcJgv7VNv9+yG1I7HCHFoB2DhpGS4VBH0nFBvG4KnTcJMTAw0pm180wwn8dvIzv6d2Q==
+
+"@hpke/core@1.9.0":
+  version "1.9.0"
+  resolved "https://registry.yarnpkg.com/@hpke/core/-/core-1.9.0.tgz#4eced0597787f51fdb53ad515c3d47a3abc9fe3a"
+  integrity sha512-pFxWl1nNJeQCSUFs7+GAblHvXBCjn9EPN65vdKlYQil2aURaRxfGMO6vBKGqm1YHTKwiAxJQNEI70PbSowMP9Q==
+  dependencies:
+    "@hpke/common" "^1.10.0"
+
 "@humanfs/core@^0.19.2":
   version "0.19.2"
   resolved "https://registry.yarnpkg.com/@humanfs/core/-/core-0.19.2.tgz#a8272ca03b2acf492670222b2320b6c421bfde60"
@@ -331,6 +364,28 @@
     globby "^11.0.0"
     read-yaml-file "^1.1.0"
 
+"@noble/ciphers@^2":
+  version "2.5.0"
+  resolved "https://registry.yarnpkg.com/@noble/ciphers/-/ciphers-2.5.0.tgz#375b8d9c5fb73c2d7a7333d4ed3f942ef193ee46"
+  integrity sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==
+
+"@noble/curves@^2.3.0":
+  version "2.5.2"
+  resolved "https://registry.yarnpkg.com/@noble/curves/-/curves-2.5.2.tgz#0427265961ffc78f789b8d95e787ce3cf6b365d3"
+  integrity sha512-3bU/EFdhd0MOqZOtnbY3LleUMT4ZFoGJxSWo8vZkmDnsxcQ3iUPHJ0F9PV6nQHo3RAaAG9VGy/OJYQUCk93meQ==
+  dependencies:
+    "@noble/hashes" "2.5.1"
+
+"@noble/hashes@2.5.0":
+  version "2.5.0"
+  resolved "https://registry.yarnpkg.com/@noble/hashes/-/hashes-2.5.0.tgz#c427384e9fd0a766ae8861c7576efeb565dc75a2"
+  integrity sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==
+
+"@noble/hashes@2.5.1", "@noble/hashes@^2.3.0":
+  version "2.5.1"
+  resolved "https://registry.yarnpkg.com/@noble/hashes/-/hashes-2.5.1.tgz#28ca68ac4244b2f989330d09c70d9d9e28acf594"
+  integrity sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==
+
 "@nodelib/fs.scandir@2.1.5":
   version "2.1.5"
   resolved "https://registry.yarnpkg.com/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz#7619c2eb21b25483f6d167548b4cfd5a7488c3d5"
@@ -351,6 +406,13 @@
   dependencies:
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
+
+"@scure/bip39@^2.3.0":
+  version "2.5.0"
+  resolved "https://registry.yarnpkg.com/@scure/bip39/-/bip39-2.5.0.tgz#1a57e3b3b3927efbac6e779478562bb2a0df467a"
+  integrity sha512-xkr8ksnPEvrofXL/xO/hPejbGKQgWY7+trEyCOdV7ZcY+mZFbTHCgZEcEaRg73gU8UXXl1NxAlNRKwalsksLnA==
+  dependencies:
+    "@noble/hashes" "2.5.0"
 
 "@socket.io/component-emitter@~3.1.0":
   version "3.1.2"
@@ -808,6 +870,11 @@ fdir@^6.5.0:
   version "6.5.0"
   resolved "https://registry.yarnpkg.com/fdir/-/fdir-6.5.0.tgz#ed2ab967a331ade62f18d077dae192684d50d350"
   integrity sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==
+
+fflate@0.8.3:
+  version "0.8.3"
+  resolved "https://registry.yarnpkg.com/fflate/-/fflate-0.8.3.tgz#bc27d8eb30343d4d512abb03480202ce65d825fc"
+  integrity sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==
 
 file-entry-cache@^8.0.0:
   version "8.0.0"
@@ -1387,6 +1454,13 @@ ts-api-utils@^2.5.0:
   version "2.5.0"
   resolved "https://registry.yarnpkg.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz#4acd4a155e22734990a5ed1fe9e97f113bcb37c1"
   integrity sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==
+
+"ts-mls@npm:@gryt/ts-mls@1.6.4-gryt.2":
+  version "1.6.4-gryt.2"
+  resolved "https://registry.yarnpkg.com/@gryt/ts-mls/-/ts-mls-1.6.4-gryt.2.tgz#4a4c1a516564821518c883c249cfa0d5f523e6c2"
+  integrity sha512-zyuqbx/fLV771lR+frItXHHsxraOksrbLgy4JbUplOkH4trFToXAh+gFqlwhKJiUgEyQneGpY86ZsHavpq3/Qw==
+  dependencies:
+    "@hpke/core" "1.9.0"
 
 type-check@^0.4.0, type-check@~0.4.0:
   version "0.4.0"

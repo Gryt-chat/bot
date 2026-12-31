@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 
-import { decodeJwt } from "jose";
+import { bindChallengeToServer, challengeHostMatches, evaluateServerProof } from "@gryt/core";
+import { base64url, decodeJwt } from "jose";
 import { io, type Socket } from "socket.io-client";
 
 import {
@@ -14,7 +15,6 @@ import {
 } from "./commands.ts";
 import { loadIdentity, type BotIdentity } from "./identity.ts";
 import { PERMISSIONS_BEFORE_CATALOGUE } from "./permissions.ts";
-import { bindChallengeToServer, createClientNonce, IDENTITY_TIMEOUT_MS, provedServerKey } from "./server-proof.ts";
 import type {
   Attachment,
   Channel,
@@ -54,6 +54,8 @@ export interface GrytBotOptions {
   helpCommand?: boolean;
   /** Force http/https rather than guessing from the host. */
   secure?: boolean;
+  /** The host the server's join request has to name, if a proxy in between makes it name another than `host`. */
+  expectedHost?: string;
 }
 
 export interface GrytBotEvents {
@@ -76,6 +78,8 @@ const REQUEST_TIMEOUT_MS = 10_000;
 /** Refresh a little before the 15-minute access token actually expires. */
 const TOKEN_REFRESH_MS = 10 * 60 * 1000;
 const WAITING_REJOIN_MS = 15_000;
+/** How long to wait for `server:identity` before treating the server as one that offers no proof. */
+const IDENTITY_TIMEOUT_MS = 5000;
 
 function httpBase(host: string, secure?: boolean): string {
   if (/^https?:\/\//.test(host)) return host.replace(/\/+$/, "");
@@ -130,7 +134,6 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
   private identifyTimer: NodeJS.Timeout | null = null;
   private identifyNonce: string | null = null;
   private provedKey: string | undefined;
-  private connectionCount = 0;
 
   private info: ServerInfo | null = null;
   private permissionSet = new Set<Permission>();
@@ -528,11 +531,10 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
     });
 
     socket.on("server:identity", (res: { proof?: string } | undefined) => {
-      void this.settleIdentity(socket, res?.proof);
+      this.settleIdentity(socket, res?.proof);
     });
 
     socket.on("disconnect", (reason: string) => {
-      this.connectionCount++;
       this.identifyNonce = null;
       this.provedKey = undefined;
       if (this.identifyTimer) clearTimeout(this.identifyTimer);
@@ -618,29 +620,25 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
   }
 
   private identify(socket: Socket): void {
-    this.connectionCount++;
     this.provedKey = undefined;
-    this.identifyNonce = createClientNonce();
+    this.identifyNonce = base64url.encode(randomBytes(32));
     socket.emit("server:identify", { clientNonce: this.identifyNonce });
     if (this.identifyTimer) clearTimeout(this.identifyTimer);
-    this.identifyTimer = setTimeout(() => void this.settleIdentity(socket, undefined), IDENTITY_TIMEOUT_MS);
+    this.identifyTimer = setTimeout(() => this.settleIdentity(socket, undefined), IDENTITY_TIMEOUT_MS);
   }
 
-  private async settleIdentity(socket: Socket, proof: string | undefined): Promise<void> {
+  private settleIdentity(socket: Socket, proof: string | undefined): void {
     const nonce = this.identifyNonce;
     if (nonce === null) return;
     this.identifyNonce = null;
     if (this.identifyTimer) clearTimeout(this.identifyTimer);
     this.identifyTimer = null;
-    const mine = this.connectionCount;
-    let key: string | undefined;
-    try {
-      key = await provedServerKey(proof, nonce);
-    } catch (err) {
-      return this.refuse(err);
+    // The bot keeps no pins, so this only checks the proof and names the key this connection proved.
+    const decision = evaluateServerProof({ proof, sentNonce: nonce, pinned: null });
+    if (decision.action === "block") {
+      return this.refuse(new Error(`${this.host} did not prove its identity: ${decision.failure.detail}`));
     }
-    if (mine !== this.connectionCount) return;
-    this.provedKey = key;
+    this.provedKey = decision.action === "unauthenticated" ? undefined : decision.keyId;
     void this.join(socket);
   }
 
@@ -668,15 +666,16 @@ export class GrytBot extends EventEmitter<GrytBotEvents> {
     const identity = this.identity;
     if (!identity) return;
 
-    let serverKey: string | undefined;
-    try {
-      serverKey = bindChallengeToServer(challenge.serverKey, this.provedKey);
-    } catch (err) {
-      return this.refuse(err);
+    const expected = new URL(httpBase(this.options.expectedHost || this.host, this.options.secure)).host;
+    if (!challengeHostMatches(expected, challenge.serverHost)) {
+      return this.refuse(new Error(`The join request names "${challenge.serverHost}", not ${expected}. Not signing in.`));
     }
+    const bound = bindChallengeToServer(challenge.serverKey, this.provedKey);
+    if ("refuse" in bound) return this.refuse(new Error(bound.refuse));
+    const serverKey = bound.claims.server_key;
 
-    // Nothing to check here any more. Bots are admitted by an operator answering them, not
-    // by the server's setting for anonymous people — which is why they have their own tier.
+    // No tier check: bots are admitted by an operator answering them, not by the server's
+    // setting for anonymous people, which is why they have their own tier.
 
     try {
       const [certificate, assertion] = await Promise.all([
